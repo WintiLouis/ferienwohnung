@@ -99,71 +99,39 @@
       </div>
     </section>
 
-    <!-- ===== Scroll-Rundgang: Beim Herunterscrollen gleiten die Bilder seitlich vorbei.
-         Die Bewegung steuert app.js (Teil 6). Ohne JavaScript oder mit
-         "weniger Bewegung" kann man das Bildband einfach seitlich wischen. ===== -->
-    <section id="galerie" class="rundgang" aria-labelledby="rundgang-titel">
-      <div class="rundgang-buehne">
-        <div class="container rundgang-kopf">
-          <h2 id="rundgang-titel">Ein Rundgang</h2>
-          <p class="rundgang-zaehler" aria-hidden="true"><span id="rundgang-nummer">01</span> / 08</p>
-        </div>
+    <!-- ===== Rundgang: zwei Bildreihen. Beim Scrollen gleitet die obere
+         nach links und die untere nach rechts (app.js, Teil 6).
+         Ohne JavaScript oder mit "weniger Bewegung" kann man die Reihen wischen. ===== -->
+    <section id="galerie" class="abschnitt rundgang" aria-labelledby="rundgang-titel">
+      <div class="container">
+        <h2 id="rundgang-titel">Ein Rundgang</h2>
+      </div>
 
-        <ul class="rundgang-band" id="rundgang-band">
-          <li>
-            <figure>
-              <img src="img/haus.jpg" alt="Weisses Haus mit Holzbalkon und Blumenkästen, dahinter See und Berge" width="1536" height="1024">
-              <figcaption><strong>Das Haus</strong> Holzbalkon im obersten Stock, der See gleich dahinter.</figcaption>
-            </figure>
-          </li>
-          <li>
-            <figure>
-              <img src="img/wohnzimmer.jpg" alt="Wohnzimmer mit grünem Sofa, Holztisch und grossem Fenster zum See" width="1536" height="1024">
-              <figcaption><strong>Wohnzimmer</strong> Morgens scheint die Sonne aufs Sofa.</figcaption>
-            </figure>
-          </li>
-          <li>
-            <figure>
-              <img src="img/kueche.jpg" alt="Helle Holzküche mit Backofen, Geschirrspüler und Kaffeemaschine, Fenster mit Blick auf See und Berge" width="1536" height="1024" loading="lazy">
-              <figcaption><strong>Küche</strong> Beim Abwaschen schaut man auf den See.</figcaption>
-            </figure>
-          </li>
-          <li>
-            <figure>
-              <img src="img/schlafzimmer.jpg" alt="Schlafzimmer mit Doppelbett und grossem Fenster zum See" width="1536" height="1024" loading="lazy">
-              <figcaption><strong>Schlafzimmer</strong> Aufwachen mit Seeblick.</figcaption>
-            </figure>
-          </li>
-          <li>
-            <figure>
-              <img src="img/schlafzimmer-einzelbetten.jpg" alt="Schlafzimmer mit zwei Einzelbetten und grünen Decken, grosses Fenster zum See" width="1536" height="1024" loading="lazy">
-              <figcaption><strong>Zweites Schlafzimmer</strong> Zwei Einzelbetten für Kinder oder Freunde.</figcaption>
-            </figure>
-          </li>
-          <li>
-            <figure>
-              <img src="img/badezimmer.jpg" alt="Helles Badezimmer mit ebenerdiger Dusche und Holzmöbel" width="1536" height="1024" loading="lazy">
-              <figcaption><strong>Badezimmer</strong> Ebenerdige Dusche und frische Handtücher.</figcaption>
-            </figure>
-          </li>
-          <li>
-            <figure>
-              <img src="img/balkon.jpg" alt="Holzbalkon mit zwei Sesseln und Weingläsern bei Sonnenuntergang über dem See" width="1536" height="1024" loading="lazy">
-              <figcaption><strong>Balkon</strong> Abends geht die Sonne über dem See unter.</figcaption>
-            </figure>
-          </li>
-          <li>
-            <figure>
-              <img src="img/see.jpg" alt="Bergsee am Abend mit Segelboot" width="1536" height="1024" loading="lazy">
-              <figcaption><strong>Der See</strong> Zwei Minuten zu Fuss.</figcaption>
-            </figure>
-          </li>
+      <div class="rundgang-reihen">
+        <!-- Reihe 1: gleitet beim Herunterscrollen nach links -->
+        <ul class="rundgang-reihe" data-richtung="links">
+          <li><figure><img src="img/haus.jpg" alt="Weisses Haus mit Holzbalkon und Blumenkästen, dahinter See und Berge" width="1536" height="1024" loading="lazy"><figcaption>Das Haus</figcaption></figure></li>
+          <li><figure><img src="img/wohnzimmer.jpg" alt="Wohnzimmer mit grünem Sofa, Holztisch und grossem Fenster zum See" width="1536" height="1024" loading="lazy"><figcaption>Wohnzimmer</figcaption></figure></li>
+          <li><figure><img src="img/esstisch.jpg" alt="Gedeckter Frühstückstisch aus Holz vor grossem Fenster zum See" width="1536" height="1024" loading="lazy"><figcaption>Esstisch</figcaption></figure></li>
+          <li><figure><img src="img/kueche.jpg" alt="Helle Holzküche mit Backofen, Geschirrspüler und Kaffeemaschine, Fenster mit Blick auf See und Berge" width="1536" height="1024" loading="lazy"><figcaption>Küche</figcaption></figure></li>
+          <li><figure><img src="img/schlafzimmer.jpg" alt="Schlafzimmer mit Doppelbett und grossem Fenster zum See" width="1536" height="1024" loading="lazy"><figcaption>Schlafzimmer</figcaption></figure></li>
+          <li><figure><img src="img/schlafzimmer-einzelbetten.jpg" alt="Schlafzimmer mit zwei Einzelbetten und grünen Decken, grosses Fenster zum See" width="1536" height="1024" loading="lazy"><figcaption>Zweites Schlafzimmer</figcaption></figure></li>
+          <li><figure><img src="img/badezimmer.jpg" alt="Helles Badezimmer mit ebenerdiger Dusche und Holzmöbel" width="1536" height="1024" loading="lazy"><figcaption>Badezimmer</figcaption></figure></li>
         </ul>
 
-        <div class="container rundgang-fuss">
-          <div class="rundgang-fortschritt" aria-hidden="true"><span id="rundgang-balken"></span></div>
-          <a href="galerie.html" class="button">Alle Bilder in der Galerie</a>
-        </div>
+        <!-- Reihe 2: gleitet beim Herunterscrollen nach rechts -->
+        <ul class="rundgang-reihe" data-richtung="rechts">
+          <li><figure><img src="img/balkon.jpg" alt="Holzbalkon mit zwei Sesseln und Weingläsern bei Sonnenuntergang über dem See" width="1536" height="1024" loading="lazy"><figcaption>Balkon</figcaption></figure></li>
+          <li><figure><img src="img/kaffee.jpg" alt="Dampfende Kaffeetasse auf einem Holztisch am Fenster, dahinter See und Berge" width="1536" height="1024" loading="lazy"><figcaption>Morgenkaffee</figcaption></figure></li>
+          <li><figure><img src="img/seezugang.jpg" alt="Schmaler Fussweg durch eine Blumenwiese zu einem kleinen Holzsteg am Bergsee" width="1536" height="1024" loading="lazy"><figcaption>Weg zum See</figcaption></figure></li>
+          <li><figure><img src="img/kajaks.jpg" alt="Zwei Kajaks mit Paddeln am Kiesufer neben einem Holzsteg" width="1536" height="1024" loading="lazy"><figcaption>Kajaks</figcaption></figure></li>
+          <li><figure><img src="img/see.jpg" alt="Bergsee am Abend mit Segelboot" width="1536" height="1024" loading="lazy"><figcaption>Der See am Abend</figcaption></figure></li>
+          <li><figure><img src="img/winter.jpg" alt="Das Haus im Schnee in der Abenddämmerung mit beleuchteten Fenstern" width="1536" height="1024" loading="lazy"><figcaption>Im Winter</figcaption></figure></li>
+        </ul>
+      </div>
+
+      <div class="container rundgang-fuss">
+        <a href="galerie.html" class="button">Alle Bilder in der Galerie</a>
       </div>
     </section>
 

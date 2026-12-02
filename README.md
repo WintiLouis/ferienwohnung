@@ -30,9 +30,9 @@ Schulprojekt zum Einstieg in die Frontendentwicklung.
 - **Anfrageformular:** prüft Name, E-Mail, Daten, Mindestaufenthalt und
   Belegung, berechnet den Preis. Demo: Es wird nichts verschickt.
 - **Bewertungen:** Bereich mit Beispieltexten als Platzhalter für echte Bewertungen.
-- **Scroll-Rundgang:** Auf der Hauptseite bleibt der Bereich «Ein Rundgang» beim
-  Scrollen stehen und die Bilder gleiten seitlich vorbei (`app.js`, Teil 6).
-  Bei «weniger Bewegung» im Betriebssystem kann man die Bilder stattdessen wischen.
+- **Rundgang:** Auf der Hauptseite zeigt «Ein Rundgang» zwei Bildreihen. Beim
+  Scrollen gleitet die obere nach links und die untere nach rechts (`app.js`, Teil 6).
+  Bei «weniger Bewegung» im Betriebssystem kann man die Reihen stattdessen wischen.
 
 ## Ideen für nächste Features
 - Echte Bewertungen von Gästen einfügen

@@ -451,62 +451,47 @@ zusammenfassungZeigen();
 
 
 // =========================================================
-// 6. SCROLL-RUNDGANG
-//    Beim Herunterscrollen bleibt der Bereich stehen und das
-//    Bildband gleitet nach links. Wer im Betriebssystem
-//    "weniger Bewegung" eingestellt hat, wischt einfach selbst.
+// 6. RUNDGANG – zwei Bildreihen, die beim Scrollen gegeneinander gleiten
+//    Die Seite scrollt ganz normal weiter. Solange der Bereich im Bild
+//    ist, wandert die obere Reihe nach links und die untere nach rechts.
+//    Wer im Betriebssystem "weniger Bewegung" eingestellt hat, wischt selbst.
 // =========================================================
 const rundgang = document.getElementById("galerie");
-const rundgangBuehne = rundgang.querySelector(".rundgang-buehne");
-const rundgangBand = document.getElementById("rundgang-band");
-const rundgangBalken = document.getElementById("rundgang-balken");
-const rundgangNummer = document.getElementById("rundgang-nummer");
-const rundgangAnzahl = rundgangBand.children.length;
-const kopfzeileHoehe = 64;   // wie "top" in styles.css
-
+const rundgangReihen = rundgang.querySelectorAll(".rundgang-reihe");
 const rundgangMitBewegung = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-let rundgangStrecke = 0;     // so weit (in Pixel) muss das Band nach links
 
-// Misst, wie weit das Band wandern muss, und macht den Abschnitt
-// genau so viel höher. Diese zusätzliche Höhe ist die Scroll-Strecke.
+// Misst für jede Reihe, wie viel breiter sie ist als der Bildschirm.
+// So weit darf sie höchstens wandern.
 function rundgangMessen() {
-  if (!rundgangMitBewegung) {
-    rundgangBewegen();
-    return;
-  }
-
-  rundgang.classList.add("ist-aktiv");
-
-  const letztesBild = rundgangBand.lastElementChild;
-  const randRechts = parseFloat(getComputedStyle(rundgangBand).paddingLeft);
-  const bandBreite = letztesBild.offsetLeft + letztesBild.offsetWidth + randRechts;
-  rundgangStrecke = Math.max(0, bandBreite - rundgangBand.clientWidth);
-
-  rundgang.style.height = (rundgangBuehne.offsetHeight + rundgangStrecke) + "px";
+  rundgangReihen.forEach(function (reihe) {
+    const letztesBild = reihe.lastElementChild;
+    const randRechts = parseFloat(getComputedStyle(reihe).paddingRight);
+    const breite = letztesBild.offsetLeft + letztesBild.offsetWidth + randRechts;
+    reihe.ueberstand = Math.max(0, breite - reihe.clientWidth);
+  });
   rundgangBewegen();
 }
 
-// Verschiebt das Band passend zur Scroll-Position und aktualisiert
-// Zähler und Fortschrittslinie.
+// Verschiebt die Reihen passend zur Scroll-Position.
 function rundgangBewegen() {
-  let anteil = 0;   // 0 = Anfang, 1 = Ende
+  const box = rundgang.getBoundingClientRect();
+  const fensterHoehe = window.innerHeight;
 
-  if (rundgang.classList.contains("ist-aktiv")) {
-    const gescrollt = kopfzeileHoehe - rundgang.getBoundingClientRect().top;
-    if (rundgangStrecke > 0) {
-      anteil = Math.min(1, Math.max(0, gescrollt / rundgangStrecke));
-    }
-    rundgangBand.style.transform = "translateX(" + (-anteil * rundgangStrecke) + "px)";
-  } else {
-    const maxScroll = rundgangBand.scrollWidth - rundgangBand.clientWidth;
-    if (maxScroll > 0) {
-      anteil = rundgangBand.scrollLeft / maxScroll;
-    }
-  }
+  // Bereich noch nicht oder nicht mehr sichtbar: nichts zu tun
+  if (box.bottom < 0 || box.top > fensterHoehe) return;
 
-  rundgangBalken.style.width = (anteil * 100) + "%";
-  const nummer = Math.round(anteil * (rundgangAnzahl - 1)) + 1;
-  rundgangNummer.textContent = String(nummer).padStart(2, "0");
+  // 0 = Bereich taucht unten auf, 1 = Bereich verschwindet oben
+  const anteil = (fensterHoehe - box.top) / (fensterHoehe + box.height);
+
+  rundgangReihen.forEach(function (reihe) {
+    let verschiebung;
+    if (reihe.dataset.richtung === "links") {
+      verschiebung = -anteil * reihe.ueberstand;         // von 0 nach links
+    } else {
+      verschiebung = -(1 - anteil) * reihe.ueberstand;   // von links zurück nach rechts
+    }
+    reihe.style.transform = "translateX(" + verschiebung + "px)";
+  });
 }
 
 // Höchstens einmal pro Bild neu zeichnen, damit das Scrollen flüssig bleibt
@@ -520,8 +505,10 @@ function rundgangPlanen() {
   });
 }
 
-window.addEventListener("scroll", rundgangPlanen, { passive: true });
-rundgangBand.addEventListener("scroll", rundgangPlanen, { passive: true });
-window.addEventListener("resize", rundgangMessen);
-window.addEventListener("load", rundgangMessen);   // nach Schriften und Bildern nochmals messen
-rundgangMessen();
+if (rundgangMitBewegung) {
+  rundgang.classList.add("ist-aktiv");
+  window.addEventListener("scroll", rundgangPlanen, { passive: true });
+  window.addEventListener("resize", rundgangMessen);
+  window.addEventListener("load", rundgangMessen);   // nach Schriften und Bildern nochmals messen
+  rundgangMessen();
+}
