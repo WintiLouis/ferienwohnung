@@ -55,12 +55,6 @@ function zuText(datum) {
   return jahr + "-" + monat + "-" + tag;
 }
 
-// Text "2026-11-27" -> Datum (ohne Uhrzeit-Probleme)
-function zuDatum(text) {
-  const teile = text.split("-");
-  return new Date(Number(teile[0]), Number(teile[1]) - 1, Number(teile[2]));
-}
-
 // Datum schön anzeigen, z. B. "27. November 2026"
 function schoen(datum) {
   return datum.toLocaleDateString("de-CH", { day: "numeric", month: "long", year: "numeric" });
@@ -240,33 +234,213 @@ const zusammenfassung = document.getElementById("zusammenfassung");
 const zusammenfassungLeer = document.getElementById("zusammenfassung-leer");
 const bestaetigung = document.getElementById("bestaetigung");
 
-// Im Datumsfeld keine vergangenen Tage erlauben
-feldAnreise.min = zuText(heute());
-feldAbreise.min = zuText(plusTage(heute(), 1));
+// Datum kurz anzeigen, z. B. "Fr., 4. Dez. 2026"
+function kurz(datum) {
+  return datum.toLocaleDateString("de-CH", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+}
 
 // Kalender -> Formular
 function formularAusfuellen() {
-  feldAnreise.value = anreise ? zuText(anreise) : "";
-  feldAbreise.value = abreise ? zuText(abreise) : "";
+  feldAnreise.value = anreise ? kurz(anreise) : "";
+  feldAbreise.value = abreise ? kurz(abreise) : "";
   zusammenfassungZeigen();
 }
 
-// Formular -> Kalender (wenn jemand die Daten direkt eintippt)
-function datenAusFormular() {
-  anreise = feldAnreise.value ? zuDatum(feldAnreise.value) : null;
-  abreise = feldAbreise.value ? zuDatum(feldAbreise.value) : null;
-  if (anreise) {
-    angezeigterMonat = new Date(anreise.getFullYear(), anreise.getMonth(), 1);
-  }
-  auswahlAnzeigen();
-  kalenderZeichnen();
-  zusammenfassungZeigen();
-}
-
-feldAnreise.addEventListener("change", datenAusFormular);
-feldAbreise.addEventListener("change", datenAusFormular);
 feldErwachsene.addEventListener("change", zusammenfassungZeigen);
 feldKinder.addEventListener("change", zusammenfassungZeigen);
+
+
+// ---------------------------------------------------------
+// DATUMSWAHL im Formular
+// Das normale Datumsfeld des Browsers kann keine belegten Tage
+// anzeigen. Darum öffnet ein Klick auf "Anreise" oder "Abreise"
+// einen eigenen kleinen Kalender. Belegte Tage sind grau und
+// lassen sich nicht wählen.
+// ---------------------------------------------------------
+const wahl = document.createElement("div");
+wahl.className = "datumswahl";
+wahl.setAttribute("role", "dialog");
+wahl.hidden = true;
+wahl.innerHTML =
+  '<p class="datumswahl-titel"></p>' +
+  '<div class="kalender-kopf">' +
+  '  <button type="button" class="kalender-pfeil" data-schritt="-1" aria-label="Vorheriger Monat">&#8249;</button>' +
+  '  <p class="datumswahl-monat"></p>' +
+  '  <button type="button" class="kalender-pfeil" data-schritt="1" aria-label="Nächster Monat">&#8250;</button>' +
+  '</div>' +
+  '<div class="kalender-wochentage"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>' +
+  '<div class="kalender-tage"></div>' +
+  '<ul class="legende datumswahl-legende">' +
+  '  <li><span class="legende-farbe frei"></span> frei</li>' +
+  '  <li><span class="legende-farbe belegt"></span> belegt</li>' +
+  '</ul>';
+
+const wahlTitel = wahl.querySelector(".datumswahl-titel");
+const wahlMonatText = wahl.querySelector(".datumswahl-monat");
+const wahlTage = wahl.querySelector(".kalender-tage");
+const wahlZurueck = wahl.querySelector("[data-schritt='-1']");
+
+let wahlModus = null;   // "anreise" oder "abreise", solange der Kalender offen ist
+let wahlMonat = null;   // erster Tag des angezeigten Monats
+
+// Kann dieser Tag im aktuellen Modus gewählt werden?
+// Gibt null zurück, wenn ja – sonst den Grund.
+function sperrGrund(datum) {
+  if (wahlModus === "anreise") {
+    if (datum < heute()) return "vergangen";
+    if (istBelegt(datum)) return "belegt";
+    return null;
+  }
+  // Abreise: nach der Anreise, alle Nächte dazwischen frei, Mindestaufenthalt
+  if (datum <= anreise) return "vergangen";
+  if (!istZeitraumFrei(anreise, datum)) return "belegt";
+  if (anzahlNaechte(anreise, datum) < MINDEST_NAECHTE) return "zu-kurz";
+  return null;
+}
+
+function wahlZeichnen() {
+  const jahr = wahlMonat.getFullYear();
+  const monat = wahlMonat.getMonth();
+
+  wahlTitel.textContent = wahlModus === "anreise"
+    ? "Anreise wählen"
+    : "Abreise wählen (mind. " + MINDEST_NAECHTE + " Nächte)";
+  wahl.setAttribute("aria-label", wahlTitel.textContent);
+  wahlMonatText.textContent = monatsnamen[monat] + " " + jahr;
+  wahlZurueck.disabled = jahr === heute().getFullYear() && monat === heute().getMonth();
+  wahlTage.innerHTML = "";
+
+  const leereFelder = (new Date(jahr, monat, 1).getDay() + 6) % 7;
+  for (let i = 0; i < leereFelder; i++) {
+    wahlTage.appendChild(document.createElement("span"));
+  }
+
+  const tageImMonat = new Date(jahr, monat + 1, 0).getDate();
+  for (let tag = 1; tag <= tageImMonat; tag++) {
+    const datum = new Date(jahr, monat, tag);
+    const knopf = document.createElement("button");
+    knopf.type = "button";
+    knopf.textContent = tag;
+    knopf.className = "tag";
+
+    const grund = sperrGrund(datum);
+    if (grund) {
+      knopf.disabled = true;
+      knopf.classList.add(grund);
+      if (grund === "belegt") knopf.setAttribute("aria-label", tag + ". belegt");
+      if (grund === "zu-kurz") knopf.title = "Mindestens " + MINDEST_NAECHTE + " Nächte";
+    }
+
+    if (zuText(datum) === zuText(heute())) knopf.classList.add("heute");
+    if (anreise && zuText(datum) === zuText(anreise)) knopf.classList.add("gewaehlt");
+    if (abreise && zuText(datum) === zuText(abreise)) knopf.classList.add("gewaehlt");
+    if (anreise && abreise && datum > anreise && datum < abreise) knopf.classList.add("im-zeitraum");
+
+    knopf.addEventListener("click", function () {
+      wahlTagGewaehlt(datum);
+    });
+    wahlTage.appendChild(knopf);
+  }
+}
+
+function wahlOeffnen(modus) {
+  // Ohne Anreise zuerst die Anreise wählen
+  if (modus === "abreise" && !anreise) {
+    modus = "anreise";
+  }
+  wahlModus = modus;
+
+  const feld = modus === "anreise" ? feldAnreise : feldAbreise;
+  feld.parentElement.appendChild(wahl);   // Kalender direkt unter dem Feld
+  feldAnreise.setAttribute("aria-expanded", modus === "anreise");
+  feldAbreise.setAttribute("aria-expanded", modus === "abreise");
+
+  let start = heute();
+  if (modus === "anreise" && anreise) start = anreise;
+  if (modus === "abreise") start = abreise || plusTage(anreise, MINDEST_NAECHTE);
+  wahlMonat = new Date(start.getFullYear(), start.getMonth(), 1);
+
+  wahl.hidden = false;
+  wahlZeichnen();
+}
+
+function wahlSchliessen(fokusZumFeld) {
+  if (wahl.hidden) return;
+  const feld = wahlModus === "abreise" ? feldAbreise : feldAnreise;
+  wahl.hidden = true;
+  wahlModus = null;
+  feldAnreise.setAttribute("aria-expanded", "false");
+  feldAbreise.setAttribute("aria-expanded", "false");
+  if (fokusZumFeld) feld.focus();
+}
+
+function wahlTagGewaehlt(datum) {
+  if (wahlModus === "anreise") {
+    anreise = datum;
+    // Passt die bisherige Abreise nicht mehr, wird sie gelöscht
+    if (abreise && (abreise <= anreise || !istZeitraumFrei(anreise, abreise) ||
+        anzahlNaechte(anreise, abreise) < MINDEST_NAECHTE)) {
+      abreise = null;
+    }
+    fehlerSetzen("anreise", "");
+    datenUebernehmen();
+    wahlOeffnen("abreise");   // gleich weiter zur Abreise
+    const ersterFreierTag = wahlTage.querySelector(".tag:not(:disabled)");
+    if (ersterFreierTag) ersterFreierTag.focus();
+  } else {
+    abreise = datum;
+    fehlerSetzen("abreise", "");
+    datenUebernehmen();
+    wahlSchliessen(true);
+  }
+}
+
+// Gewählte Daten ins Formular, in den grossen Kalender und in die Zusammenfassung
+function datenUebernehmen() {
+  formularAusfuellen();
+  auswahlAnzeigen();
+  angezeigterMonat = new Date(anreise.getFullYear(), anreise.getMonth(), 1);
+  kalenderZeichnen();
+}
+
+// Monat vor/zurück im kleinen Kalender
+wahl.querySelectorAll(".kalender-pfeil").forEach(function (pfeil) {
+  pfeil.addEventListener("click", function () {
+    const schritt = Number(pfeil.dataset.schritt);
+    wahlMonat = new Date(wahlMonat.getFullYear(), wahlMonat.getMonth() + schritt, 1);
+    wahlZeichnen();
+  });
+});
+
+// Öffnen per Klick oder Tastatur (Enter, Leertaste, Pfeil nach unten)
+[feldAnreise, feldAbreise].forEach(function (feld) {
+  const modus = feld === feldAnreise ? "anreise" : "abreise";
+  feld.addEventListener("click", function () {
+    wahlOeffnen(modus);
+  });
+  feld.addEventListener("keydown", function (ereignis) {
+    if (ereignis.key === "Enter" || ereignis.key === " " || ereignis.key === "ArrowDown") {
+      ereignis.preventDefault();
+      wahlOeffnen(modus);
+      const ersterFreierTag = wahlTage.querySelector(".tag:not(:disabled)");
+      if (ersterFreierTag) ersterFreierTag.focus();
+    }
+  });
+});
+
+// Schliessen mit Escape oder Klick ausserhalb
+document.addEventListener("keydown", function (ereignis) {
+  if (ereignis.key === "Escape") wahlSchliessen(true);
+});
+
+document.addEventListener("click", function (ereignis) {
+  // composedPath() merkt sich den Weg des Klicks, auch wenn der
+  // geklickte Tag inzwischen neu gezeichnet wurde
+  const pfad = ereignis.composedPath();
+  if (!pfad.includes(wahl) && !pfad.includes(feldAnreise) && !pfad.includes(feldAbreise)) {
+    wahlSchliessen(false);
+  }
+});
 
 // Text wie "2 Erwachsene, 1 Kind"
 function gaesteText() {
@@ -437,6 +611,7 @@ formular.addEventListener("submit", function (ereignis) {
 });
 
 document.getElementById("neue-buchung").addEventListener("click", function () {
+  wahlSchliessen(false);
   formular.reset();
   anreise = null;
   abreise = null;

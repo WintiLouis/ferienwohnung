@@ -180,20 +180,22 @@
       <div class="container buchung">
         <div>
           <h2>Buchen</h2>
-          <p>Daten im Kalender wählen oder direkt hier eintragen, Formular ausfüllen – und die Wohnung gehört Ihnen.</p>
+          <p>Daten im Kalender oder direkt hier auswählen, Formular ausfüllen – und die Wohnung gehört Ihnen.</p>
 
           <!-- novalidate: Wir prüfen die Eingaben selbst in app.js -->
           <form id="buchungs-formular" class="formular" novalidate>
             <fieldset class="formular-gruppe">
               <legend>Aufenthalt</legend>
-              <div class="feld">
+              <!-- Datumsfelder: Klick öffnet einen kleinen Kalender mit den
+                   belegten Tagen (app.js, "Datumswahl") -->
+              <div class="feld feld-datum">
                 <label for="anreise">Anreise</label>
-                <input type="date" id="anreise" name="anreise">
+                <input type="text" id="anreise" name="anreise" readonly inputmode="none" autocomplete="off" placeholder="Datum wählen" aria-haspopup="dialog" aria-expanded="false">
                 <p class="fehler" id="fehler-anreise"></p>
               </div>
-              <div class="feld">
+              <div class="feld feld-datum">
                 <label for="abreise">Abreise</label>
-                <input type="date" id="abreise" name="abreise">
+                <input type="text" id="abreise" name="abreise" readonly inputmode="none" autocomplete="off" placeholder="Datum wählen" aria-haspopup="dialog" aria-expanded="false">
                 <p class="fehler" id="fehler-abreise"></p>
               </div>
               <div class="feld">
