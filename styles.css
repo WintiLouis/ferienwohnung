@@ -300,36 +300,116 @@ p {
 }
 
 /* =========================================================
-   9. GALERIE
+   9. SCROLL-RUNDGANG
+   Grundform (ohne JavaScript): ein Bildband zum seitlichen Wischen.
+   Mit der Klasse "ist-aktiv" (setzt app.js) bleibt der Bereich
+   beim Scrollen stehen und das Band gleitet nach links.
    ========================================================= */
-.galerie {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  grid-template-rows: 230px 230px;
-  gap: 6px;                      /* schmale Fugen statt grosser Abstände */
+.rundgang {
+  /* Breite eines Bildes: so breit wie möglich, aber nie höher als
+     der Bildschirm erlaubt (Platz für Titel, Text und Button abziehen) */
+  --karte: max(220px, min(56vw, calc((100vh - 360px) * 1.5)));
+  padding: var(--abstand-abschnitt) 0;
+  scroll-margin-top: 64px;
 }
 
-.galerie img {
+.rundgang-kopf {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.rundgang-zaehler {
+  margin: 0;
+  font-family: var(--schrift-titel);
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--farbe-text-hell);
+}
+
+.rundgang-band {
+  position: relative;            /* Bezugspunkt für die Messung in app.js */
+  list-style: none;
+  margin: 0;
+  /* links bündig mit dem Inhalt der anderen Abschnitte */
+  padding: 0 max(1.25rem, calc((100% - 1120px) / 2 + 1.25rem));
+  display: flex;
+  gap: clamp(1rem, 2.5vw, 2rem);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 max(1.25rem, calc((100% - 1120px) / 2 + 1.25rem));
+}
+
+.rundgang-band li {
+  flex: 0 0 var(--karte);
+  scroll-snap-align: start;
+}
+
+.rundgang-band figure {
+  margin: 0;
+}
+
+.rundgang-band img {
   width: 100%;
-  height: 100%;
+  aspect-ratio: 3 / 2;
   object-fit: cover;
+  border-radius: var(--radius);
 }
 
-.galerie img:first-child {
-  grid-row: span 2;
+.rundgang-band figcaption {
+  margin-top: 0.7rem;
+  color: var(--farbe-text-hell);
+  font-size: 0.95rem;
 }
 
-.galerie img:last-child {
-  grid-column: span 2;
+.rundgang-band figcaption strong {
+  color: var(--farbe-haupt);
+  font-weight: 600;
+  margin-right: 0.35rem;
 }
 
-.galerie-hinweis {
-  display: none;                 /* nur auf dem Handy sichtbar */
+.rundgang-fuss {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
 }
 
-/* Link zur Galerie-Seite unter den Bildern */
-.galerie-link {
-  margin: 1.75rem 0 0;
+/* Feine Linie, die sich mit dem Rundgang füllt */
+.rundgang-fortschritt {
+  flex: 1;
+  height: 2px;
+  background-color: var(--farbe-linie);
+}
+
+.rundgang-fortschritt span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background-color: var(--farbe-akzent);
+}
+
+/* --- Scroll-Modus (von app.js eingeschaltet) --- */
+.rundgang.ist-aktiv {
+  padding: 0;                    /* Höhe setzt app.js */
+}
+
+.rundgang.ist-aktiv .rundgang-buehne {
+  position: sticky;
+  top: 64px;                     /* unter der Kopfzeile kleben */
+  height: calc(100vh - 64px);
+  height: calc(100svh - 64px);   /* Handy: ohne ein- und ausfahrende Adressleiste */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.rundgang.ist-aktiv .rundgang-band {
+  overflow: visible;
+  scroll-snap-type: none;
+  will-change: transform;
 }
 
 /* =========================================================
@@ -935,23 +1015,19 @@ footer a {
     align-self: center;
   }
 
-  /* Galerie: seitlich wischen statt Raster */
-  .galerie {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    margin-right: -1.25rem;
-    padding-right: 1.25rem;
+  /* Rundgang: Bilder fast bildschirmbreit, Button unter die Linie */
+  .rundgang {
+    --karte: max(220px, min(82vw, calc((100vh - 360px) * 1.5)));
   }
 
-  .galerie img {
-    flex: 0 0 85%;
-    height: 260px;
-    scroll-snap-align: start;
+  .rundgang-fuss {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
   }
 
-  .galerie-hinweis {
-    display: block;
+  .rundgang-fortschritt {
+    flex: none;                  /* sonst hat die Linie untereinander keine Höhe */
   }
 
   /* Formular: alle Felder untereinander */
