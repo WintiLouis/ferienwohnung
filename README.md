@@ -20,7 +20,7 @@ Schulprojekt zum Einstieg in die Frontendentwicklung.
 
 ## Bilder
 - `img/*.jpg`: KI-generiert mit Microsoft Copilot, als JPG verkleinert
-  (zusammen ca. 1,1 MB). Es sind **keine echten Fotos** der Wohnung.
+  (13 Bilder, zusammen ca. 3,6 MB). Es sind **keine echten Fotos** der Wohnung.
 - `img/*.svg`: eigene Illustrationen als SVG-Code, als Reserve.
 
 ## Features

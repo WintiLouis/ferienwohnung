@@ -13,8 +13,8 @@ const bilder = [
   {
     datei: "img/haus.jpg",
     titel: "Das Haus",
-    text: "Direkt am Seeufer – mit Holzbalkon und eigenem Steg.",
-    alt: "Haus am Seeufer mit Holzbalkon und Steg"
+    text: "Holzbalkon im obersten Stock, Parkplatz vor der Tür – und dahinter der See.",
+    alt: "Weisses Haus mit Holzbalkon und Blumenkästen, Kiesplatz vor dem Eingang, dahinter See und Berge"
   },
   {
     datei: "img/wohnzimmer.jpg",
@@ -59,10 +59,34 @@ const bilder = [
     alt: "Holzbalkon mit zwei Sesseln und Weingläsern bei Sonnenuntergang über dem See"
   },
   {
+    datei: "img/kaffee.jpg",
+    titel: "Morgenkaffee",
+    text: "Der erste Kaffee am Fenster – die Berge sind schon wach.",
+    alt: "Dampfende Kaffeetasse auf einem Holztisch am Fenster, dahinter See und Berge in der Morgensonne"
+  },
+  {
+    datei: "img/seezugang.jpg",
+    titel: "Der Weg zum See",
+    text: "Zwei Minuten zu Fuss durch die Wiese bis zum Steg.",
+    alt: "Schmaler Fussweg durch eine Blumenwiese zu einem kleinen Holzsteg am klaren Bergsee"
+  },
+  {
+    datei: "img/kajaks.jpg",
+    titel: "Aufs Wasser",
+    text: "Im Sommer mit dem Kajak hinaus – das Wasser ist glasklar.",
+    alt: "Zwei Kajaks mit Paddeln am Kiesufer neben einem Holzsteg, klarer Bergsee und Berge"
+  },
+  {
     datei: "img/see.jpg",
     titel: "Der See am Abend",
     text: "Zwei Minuten zu Fuss: der Bergsee im letzten Licht.",
     alt: "Bergsee am Abend mit Segelboot"
+  },
+  {
+    datei: "img/winter.jpg",
+    titel: "Im Winter",
+    text: "Schnee auf dem Dach, Licht in den Fenstern – auch im Winter gemütlich.",
+    alt: "Das Haus im Schnee in der Abenddämmerung mit beleuchteten Fenstern, dahinter verschneite Berge und der See"
   }
 ];
 
